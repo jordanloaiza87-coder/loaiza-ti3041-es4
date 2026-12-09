@@ -47,6 +47,14 @@
   1. **Fallo inicial en `POST /api/productos/` sin token:** En la primera prueba devolvió `403 Forbidden` en lugar de `401 Unauthorized` porque DRF evaluaba la sesión del navegador antes que el encabezado `Bearer`. **Corrección:** Se dejó únicamente `JWTAuthentication` en las vistas de la API (`catalogo/api_views.py`), tras lo cual la prueba respondió `401 Unauthorized` como exige la pauta.
   2. **Fallo inicial en `POST /api/productos/` con datos inválidos (`precio: -500`):** En la primera ejecución, el `IntegerField` aceptó números negativos y respondió `201 Created` en lugar de `400 Bad Request`. **Corrección:** Se agregaron las validaciones `validate_precio` (`value <= 0`) y `validate_stock` (`value < 0`) en `catalogo/serializers.py`, logrando que rechace datos inválidos con `400 Bad Request` y detalle en JSON.
 
+### Consulta 5: Revisión del proyecto contra la escala de apreciación y ajustes de seguridad
+* **Prompt textual:**
+  > *"Este proyecto cumple con todo esto"* (adjuntando la pauta de la ES4 y la escala de apreciación), y luego *"Sí, hazlo"* para aplicar las correcciones propuestas.
+* **Resumen de la respuesta de la IA:**
+  Revisó el repositorio indicador por indicador y detectó que `ROTATE_REFRESH_TOKENS = True` estaba activo pero `BLACKLIST_AFTER_ROTATION = False`, por lo que un refresh token ya rotado se podía seguir usando. También señaló que `SECRET_KEY`, `DEBUG` y `ALLOWED_HOSTS` estaban fijos en el código.
+* **Qué se usó o modificó antes de integrarla:**
+  Se agregó la app `rest_framework_simplejwt.token_blacklist` a `INSTALLED_APPS`, se activó `BLACKLIST_AFTER_ROTATION = True` y se ejecutó `migrate`. Se comprobó que reutilizar un refresh token ya rotado en `/api/token/refresh/` ahora responde `401` ("El token está en lista negra"). `SECRET_KEY`, `DEBUG` y `ALLOWED_HOSTS` ahora se leen desde las variables de entorno `DJANGO_SECRET_KEY`, `DJANGO_DEBUG` y `DJANGO_ALLOWED_HOSTS`, con valores por defecto de desarrollo para que el proyecto siga funcionando al clonarlo; en `render.yaml` se genera una `DJANGO_SECRET_KEY` propia.
+
 ---
 
 ## Parte 2: Explicación Personal del Proceso

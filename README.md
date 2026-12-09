@@ -44,6 +44,13 @@ python manage.py loaddata productos.json
 ```
 *(Nota: Al ejecutar `migrate`, una señal `post_migrate` en `catalogo/apps.py` también carga automáticamente `productos.json` y crea el superusuario `jordanAdmin` si la base de datos está vacía).*
 
+### Variables de entorno (opcionales)
+| Variable | Uso | Valor por defecto (desarrollo) |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | Clave secreta de Django y firma de los JWT | Clave insegura de desarrollo |
+| `DJANGO_DEBUG` | `False` en producción | `True` |
+| `DJANGO_ALLOWED_HOSTS` | Hosts permitidos, separados por comas | `*` |
+
 ### 5. Ejecutar el servidor de desarrollo
 ```powershell
 python manage.py runserver
